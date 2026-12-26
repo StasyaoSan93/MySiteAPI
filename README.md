@@ -27,8 +27,9 @@
 
 It allows you to:
 
-- Securely authenticate users via JWT
-- Create, read, update, and delete (CRUD) site data
+- Authenticate users via JWT (HS256, 1-hour TTL)
+- Retrieve site data and info page blocks
+- Create new site data blocks (protected endpoint)
 - Easily extend for new site content types
 
 The API is suitable for **portfolio projects, small websites, and learning Go with PostgreSQL**.
@@ -37,35 +38,51 @@ The API is suitable for **portfolio projects, small websites, and learning Go wi
 
 # 🔍 Features
 
-- 🔐 JWT Authentication  
-- 📄 Full CRUD operations for site data  
-- 🌐 RESTful API endpoints  
-- ⚡ Lightning-fast performance and concurrency powered by Go  
-- 🧩 Easy integration with frontend or mobile apps  
+- 🔐 JWT Authentication (`Bearer` token, `HS256`, `bcrypt` password verification)
+- 📄 Read & create site data blocks, read info page blocks
+- 🗄️ Automatic database schema migration via GORM (`AutoMigrate`)
+- 🌐 RESTful API endpoints with CORS support
+- ⚡ Fast backend powered by Go and Gin
 
 ---
 
 # 🧩 API Endpoints
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/token` | POST | Authenticate user and receive JWT token |
-| `/sitedata/` | GET | Retrieve all site data |
-| `/infopagedata/` | GET | Retrieve all data for info page |
-| `/sitedata/{id}` | GET | Retrieve site data by ID |
-| `/sitedata/` | POST | Create a new site data block |
-| ~~`/sitedata/{id}`~~ | ~~PUT~~ | ~~Update an existing site data block~~ |
-| ~~`/sitedata/{id}`~~ | ~~DELETE~~ | ~~Delete a site data block~~ |
+| Endpoint | Method | Auth | Description |
+|----------|--------|------|-------------|
+| `/token` | `POST` | No | Authenticate user (`username`, `password`) and receive JWT token |
+| `/sitedata` | `GET` | No | Retrieve all site data |
+| `/sitedata/:id` | `GET` | No | Retrieve site data by ID |
+| `/infopagedata` | `GET` | No | Retrieve all data for info page |
+| `/sitedata` | `POST` | Bearer JWT | Create a new site data block (`headertext`, `bodytext`, `imageurl`, `siteurl`) |
 
 ---
 
 # 🧩 Tech Stack
 
-- **Backend:** Go 1.21+  
-- **Framework:** Gin (or standard `net/http`)
-- **Database:** PostgreSQL, GORM (or `pgx`)
-- **Authentication:** JWT (`golang-jwt`)
-- **Environment management:** `godotenv` / `viper`
+- **Backend:** Go 1.26+
+- **Framework:** Gin (`gin-gonic/gin`, `gin-contrib/cors`)
+- **Database:** PostgreSQL, GORM (`gorm.io/gorm`, `gorm.io/driver/postgres`)
+- **Authentication:** JWT (`golang-jwt/jwt/v5`), `golang.org/x/crypto/bcrypt`
+- **Environment management:** `godotenv`
+
+---
+
+# ⚙️ Configuration
+
+Copy `.env.example` to `.env` and fill in your values:
+
+```env
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DBNAME
+SECRET_KEY=your_secret_key
+PORT=8000 # optional, defaults to 8000
+```
+
+Run locally:
+
+```bash
+go run main.go
+```
 
 ---
 

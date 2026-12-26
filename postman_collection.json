@@ -1,0 +1,178 @@
+{
+  "info": {
+    "name": "ISAProgAPI (MySiteAPI)",
+    "description": "Postman коллекция для Go REST API управления блоками данных сайта с JWT-авторизацией.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "siteDataId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth — Login (GET JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    const json = pm.response.json();",
+              "    if (json.access_token) {",
+              "        pm.collectionVariables.set(\"token\", json.access_token);",
+              "    }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"your_password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/token",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "token"
+          ]
+        },
+        "description": "Авторизация пользователя. При успешном ответе (200) access_token автоматически сохраняется в переменную коллекции `token`."
+      },
+      "response": []
+    },
+    {
+      "name": "Get All SiteData",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/sitedata",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "sitedata"
+          ]
+        },
+        "description": "Возвращает все записи из таблицы `sitedata`."
+      },
+      "response": []
+    },
+    {
+      "name": "Get SiteData by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/sitedata/:id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "sitedata",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{siteDataId}}",
+              "description": "ID записи (uint)"
+            }
+          ]
+        },
+        "description": "Возвращает одну запись `sitedata` по ID. Ответы: 200 OK, 400 Invalid ID, 404 Site data not found."
+      },
+      "response": []
+    },
+    {
+      "name": "Get All InfoPageData",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/infopagedata",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "infopagedata"
+          ]
+        },
+        "description": "Возвращает все записи из таблицы `infopagedata`."
+      },
+      "response": []
+    },
+    {
+      "name": "Create SiteData",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"headertext\": \"Заголовок блока\",\n  \"bodytext\": \"Текст блока\",\n  \"imageurl\": \"https://example.com/image.png\",\n  \"siteurl\": \"https://example.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/sitedata",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "sitedata"
+          ]
+        },
+        "description": "Создаёт новую запись в `sitedata`. Требуется Bearer JWT токен из запроса `POST /token`. Все 4 поля обязательны."
+      },
+      "response": []
+    }
+  ]
+}

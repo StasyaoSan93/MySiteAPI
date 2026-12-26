@@ -1,8 +1,10 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
+	"strconv"
 
 	"my-api/core"
 	"net/http"
@@ -11,6 +13,7 @@ import (
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
+	"gorm.io/gorm"
 )
 
 func main() {
@@ -32,6 +35,7 @@ func main() {
 	// Роуты
 	r.POST("/token", login)
 	r.GET("/sitedata", getSiteData)
+	r.GET("/sitedata/:id", getSiteDataByID)
 	r.GET("/infopagedata", getInfoPageData)
 
 	// Пример защищенного роута (в идеале добавить Middleware)
@@ -80,6 +84,26 @@ func login(c *gin.Context) {
 func getSiteData(c *gin.Context) {
 	var data []core.SiteData
 	core.DB.Find(&data)
+	c.JSON(http.StatusOK, data)
+}
+
+func getSiteDataByID(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
+		return
+	}
+
+	var data core.SiteData
+	if err := core.DB.First(&data, id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Site data not found"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Database error"})
+		return
+	}
+
 	c.JSON(http.StatusOK, data)
 }
 
